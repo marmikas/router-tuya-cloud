@@ -1,0 +1,26 @@
+#!/bin/sh /etc/rc.common
+
+START=99
+USE_PROCD=1
+
+start_service()
+{
+    config_load tuya-daemon
+
+    config_get device_id main device_id
+    config_get device_secret main device_secret
+    config_get product_id main product_id
+
+    if [ -z "$device_id" ] || [ -z "$device_secret" ] || [ -z "$product_id" ]; then
+        logger -t tuya-daemon "Missing Tuya configuration"
+        return 1
+    fi
+
+    procd_open_instance
+    procd_set_param command /usr/bin/tuya-daemon \
+        -i "$device_id" \
+        -s "$device_secret" \
+        -p "$product_id"
+    procd_set_param respawn
+    procd_close_instance
+}

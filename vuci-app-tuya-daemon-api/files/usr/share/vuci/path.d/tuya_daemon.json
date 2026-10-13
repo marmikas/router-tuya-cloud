@@ -1,0 +1,5 @@
+[
+    {
+        "/tuya_daemon/{service_group}/{sid}": "services/tuya_daemon"
+    }
+]
