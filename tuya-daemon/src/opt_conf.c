@@ -89,7 +89,8 @@ int parse(int argc, char **argv, struct config *config)
 {
     if (argc == 1)
     {
-        argp_help(&argp, stdout, ARGP_HELP_STD_HELP, argv[0]);
+        fprintf(stderr, "Error: device-id, device-secret and product-id must not be empty.\n");
+
         return -1;
     }
 
