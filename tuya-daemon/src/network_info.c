@@ -94,6 +94,55 @@ static void get_device_stats(struct ubus_context *ctx, const char *device, netwo
     blob_buf_free(&request);
 }
 
+static void process_interface(struct network_request *request, cJSON *interface_json)
+{
+    cJSON *device = cJSON_GetObjectItem(interface_json, "device");
+    cJSON *ipv4 = cJSON_GetObjectItem(interface_json, "ipv4-address");
+
+    if (!cJSON_IsString(device) || !cJSON_IsArray(ipv4) || cJSON_GetArraySize(ipv4) == 0)
+        return;
+
+    if (strcmp(device->valuestring, "lo") == 0)
+        return;
+
+    // Get the first entry
+    cJSON *address = cJSON_GetArrayItem(ipv4, 0);
+
+    // Extract IPv4 and mask
+    cJSON *ip = cJSON_GetObjectItem(address, "address");
+    cJSON *mask = cJSON_GetObjectItem(address, "mask");
+
+    if (!cJSON_IsString(ip) || !cJSON_IsNumber(mask))
+        return;
+
+    network_interface *interfaces_new = realloc(request->info->interfaces, (request->info->count + 1) * sizeof(network_interface));
+
+    if (interfaces_new == NULL)
+    {
+        syslog(LOG_ERR, "Failed to allocate network interface.");
+        return;
+    }
+
+    // Assign after checking for allocation failure
+    request->info->interfaces = interfaces_new;
+
+    // Get new elements address
+    network_interface *interface = &request->info->interfaces[request->info->count];
+
+    // Fill with zeros (for rx/tx)
+    memset(interface, 0, sizeof(*interface));
+
+    // Copy name and IP an mask
+    strncpy(interface->name, device->valuestring, sizeof(interface->name) - 1);
+    strncpy(interface->ip_address, ip->valuestring, sizeof(interface->ip_address) - 1);
+    interface->netmask = mask->valueint;
+
+    // Request traffic data, pass the address of the current array element, ctx and device name
+    get_device_stats(request->ctx, device->valuestring, interface);
+
+    request->info->count++;
+}
+
 static void interface_cb(struct ubus_request *req, int type, struct blob_attr *msg)
 {
     (void)type; // don't need
@@ -141,52 +190,7 @@ static void interface_cb(struct ubus_request *req, int type, struct blob_attr *m
     cJSON *interface_json;
     cJSON_ArrayForEach(interface_json, interfaces)
     {
-
-        cJSON *device = cJSON_GetObjectItem(interface_json, "device");
-        cJSON *ipv4 = cJSON_GetObjectItem(interface_json, "ipv4-address");
-
-        if (!cJSON_IsString(device) || !cJSON_IsArray(ipv4) || cJSON_GetArraySize(ipv4) == 0)
-            continue;
-
-        if (strcmp(device->valuestring, "lo") == 0)
-            continue;
-
-        // Get the first entry
-        cJSON *address = cJSON_GetArrayItem(ipv4, 0);
-
-        // Extract IPv4 and mask
-        cJSON *ip = cJSON_GetObjectItem(address, "address");
-        cJSON *mask = cJSON_GetObjectItem(address, "mask");
-
-        if (!cJSON_IsString(ip) || !cJSON_IsNumber(mask))
-            continue;
-
-        network_interface *interfaces_new = realloc(request->info->interfaces, (request->info->count + 1) * sizeof(network_interface));
-
-        if (interfaces_new == NULL)
-        {
-            syslog(LOG_ERR, "Failed to allocate network interface.");
-            continue;
-        }
-
-        // Assign after checking for allocation failure
-        request->info->interfaces = interfaces_new;
-
-        // Get new elements address
-        network_interface *interface = &request->info->interfaces[request->info->count];
-
-        // Fill with zeros (for rx/tx)
-        memset(interface, 0, sizeof(*interface));
-
-        // Copy name and IP an mask
-        strncpy(interface->name, device->valuestring, sizeof(interface->name) - 1);
-        strncpy(interface->ip_address, ip->valuestring, sizeof(interface->ip_address) - 1);
-        interface->netmask = mask->valueint;
-
-        // Request traffic data, pass the address of the current array element, ctx and device name
-        get_device_stats(request->ctx, device->valuestring, interface);
-
-        request->info->count++;
+        process_interface(request, interface_json);
     }
 
     cJSON_Delete(root);

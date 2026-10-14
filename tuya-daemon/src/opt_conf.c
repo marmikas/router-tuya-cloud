@@ -1,5 +1,5 @@
 #include "opt_conf.h"
-
+#include <syslog.h>
 static struct argp_option options[] = {
 
     {"device-id",
@@ -96,11 +96,16 @@ int parse(int argc, char **argv, struct config *config)
 
     int ret = argp_parse(&argp, argc, argv, 0, 0, config);
 
+    if (ret != 0)
+    {
+        syslog(LOG_ERR, "Argument parsing failed!.");
+        return 1;
+    }
+
     if (is_empty_string(config->device_id) || is_empty_string(config->device_secret) || is_empty_string(config->product_id))
     {
         fprintf(stderr, "Error: device-id, device-secret and product-id must not be empty.\n");
-
-        argp_help(&argp, stderr, ARGP_HELP_STD_HELP, argv[0]);
+        syslog(LOG_ERR, "Error: device-id, device-secret and product-id must not be empty.");
 
         return -1;
     }
