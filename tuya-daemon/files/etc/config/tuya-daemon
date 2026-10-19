@@ -1,4 +1,4 @@
 config tuya 'main'
-    option device_id '26ddced8442b076ce8znry'
-    option device_secret '3zSNqOhYm7hXpAvV'
-    option product_id 'apge6dtvhjcfuhfi'
+    option device_id ''
+    option device_secret ''
+    option product_id ''
