@@ -1,10 +1,12 @@
 include $(TOPDIR)/rules.mk
 
+PKG_SRC_DIR:=$(TOPDIR)/package/tuya-daemon/src
+PKG_BUILD_DEPENDS:=argp-standalone
 PKG_NAME:=tuya-daemon
 PKG_VERSION:=1.0
 PKG_RELEASE:=1
 
-PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -19,36 +21,17 @@ define Package/tuya-daemon/description
   Daemon for collecting router information and reporting it to Tuya IoT Cloud.
 endef
 
-TARGET_CFLAGS += -I$(PKG_BUILD_DIR)/include
-TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include/tuya
-TARGET_CFLAGS += -Og -ggdb3
-
-define Build/Prepare
-	mkdir -p $(PKG_BUILD_DIR)
-	$(CP) ./src $(PKG_BUILD_DIR)/
-	$(CP) ./include $(PKG_BUILD_DIR)/
-	$(CP) ./certs $(PKG_BUILD_DIR)/
-endef
-
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) \
-		-o $(PKG_BUILD_DIR)/tuya-daemon \
-		$(PKG_BUILD_DIR)/src/*.c \
-		-L$(STAGING_DIR)/usr/lib \
-		-llink_core \
-		-lutils_modules \
-		-lmiddleware_implementation \
-		-lplatform_port \
-		-lubus \
-		-lblobmsg_json \
-		-lubox \
-		-largp \
-		-lm
+	$(MAKE) -C $(PKG_SRC_DIR) \
+		CC="$(TARGET_CC)" \
+		CFLAGS="$(TARGET_CFLAGS) -I$(PKG_SRC_DIR)/include -I$(STAGING_DIR)/usr/include/tuya -Og -ggdb3" \
+		LDFLAGS="-L$(STAGING_DIR)/usr/lib" \
+		STAGING_DIR="$(STAGING_DIR)"
 endef
 
 define Package/tuya-daemon/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tuya-daemon $(1)/usr/bin/tuya-daemon
+	$(INSTALL_BIN) $(PKG_SRC_DIR)/tuya-daemon $(1)/usr/bin/tuya-daemon
 
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/etc/init.d/tuya-daemon $(1)/etc/init.d/tuya-daemon
