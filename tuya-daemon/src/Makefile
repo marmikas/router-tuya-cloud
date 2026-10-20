@@ -1,7 +1,6 @@
 
 TARGET := tuya-daemon
 SOURCES := $(wildcard *.c)
-LIB_DIR := -L$(STAGING_DIR)/usr/lib
 
 
 LIBS := \
