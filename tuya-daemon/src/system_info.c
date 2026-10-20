@@ -1,4 +1,4 @@
-#include "system_info.h"
+#include "include/system_info.h"
 
 static int add_object(cJSON *parent, const char *name, double value)
 {

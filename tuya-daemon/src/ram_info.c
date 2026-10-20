@@ -1,9 +1,9 @@
-#include "ram_info.h"
+#include "include/ram_info.h"
 
 #include <libubus.h>
 #include <libubox/blobmsg_json.h>
 
-#include "cJSON.h"
+#include <tuya/cJSON.h>
 #include <syslog.h>
 
 struct system_info_data

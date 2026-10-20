@@ -1,16 +1,16 @@
 #include <stdio.h>
-#include "ram_info.h"
-#include "log.h"
+#include "include/ram_info.h"
+#include <tuya/log.h>
 #include <syslog.h>
-#include "opt_conf.h"
-#include "daemon.h"
-#include "network_info.h"
-#include "cpu_info.h"
+#include "include/opt_conf.h"
+#include "include/daemon.h"
+#include "include/network_info.h"
+#include "include/cpu_info.h"
 #include <signal.h>
 #include <sys/types.h>
-#include "tuya_client.h"
-#include "ubus_client.h"
-#include "system_info.h"
+#include "include/tuya_client.h"
+#include "include/ubus_client.h"
+#include "include/system_info.h"
 
 static volatile sig_atomic_t stop_requested = 0;
 static void handle_shutdown(int sig);

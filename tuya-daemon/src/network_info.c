@@ -1,4 +1,4 @@
-#include "network_info.h"
+#include "include/network_info.h"
 
 #include <libubus.h>
 #include <libubox/blobmsg_json.h>

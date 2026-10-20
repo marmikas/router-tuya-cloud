@@ -1,7 +1,6 @@
 
 TARGET := tuya-daemon
 SOURCES := $(wildcard *.c)
-INCLUDES := -Iinclude -I$(STAGING_DIR)/usr/include/tuya -I$(STAGING_DIR)/usr/include/
 LIB_DIR := -L$(STAGING_DIR)/usr/lib
 
 

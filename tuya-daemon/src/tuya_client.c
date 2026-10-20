@@ -1,6 +1,6 @@
-#include "tuya_client.h"
+#include "include/tuya_client.h"
 #include <syslog.h>
-#include "../certs/tuya_cacert.h"
+#include "certs/tuya_cacert.h"
 
 static int write_to_log(const tuyalink_message_t *msg);
 static void message_type_handler(const tuyalink_message_t *msg);

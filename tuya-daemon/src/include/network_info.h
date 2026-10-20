@@ -5,7 +5,7 @@
 #include <netinet/in.h>
 #include <stddef.h>
 
-#include "cJSON.h"
+#include <tuya/cJSON.h>
 
 typedef unsigned long long ull_t;
 

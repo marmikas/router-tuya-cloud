@@ -1,4 +1,4 @@
-#include "cpu_info.h"
+#include "include/cpu_info.h"
 
 static int get_cpu_time(cpu_time *time)
 {
